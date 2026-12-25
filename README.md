@@ -1,34 +1,40 @@
-# Arduino Proximity Alert System
+# Arduino proximity alert
 
-## Overview
-This project is an Aruduino-based proximity alert system that uses an ultrasonic sensor,
-LEDs, a passive buzzer, and an LCD screen to detect objects and alert users when objects
-are approaching. 
+An HC-SR04 ultrasonic sensor measures the distance to an object. An Elegoo UNO R3 displays the reading on a 16 × 2 LCD and changes the LED colour and buzzer rhythm as the object gets closer.
 
-## Features 
-- **Distance Detection**: Measures distance using an ultrasonic sensor.
-- **Visual Alerts**: LEDs indicate proximity to an object.
-- **Audio Alerts**: A buzzer sounds with increasing intesnity based on distance.
-- **LCD Display**: Shows the distance measured in real time.
+[Watch or download the demo](media/ProximityAlertSystemDemo.mp4) · [Read the C++ sketch](code/Project1.ino) · [View the circuit diagram](diagrams/proximity_alert_system.png)
 
-## Tech Stack
-- **Hardware**: Elegoo UNO R3, Ultrasonic Sensor (HC-SR04), Passive Buzzer, LEDs, LCD.
-- **Software**: Arduino IDE, LiquidCrystal library.
+## How the alerts work
 
-## Circuit Diagram
-![proximity_alert_system](https://github.com/user-attachments/assets/b55b9d41-44bd-4e96-95ad-ec7201576f83)
+The sketch sends a 10 µs trigger pulse and measures the echo duration with `pulseIn`. It multiplies the duration in microseconds by 0.0343 cm/µs and divides by two for the round trip. The stored distance is truncated to whole centimetres before the threshold checks.
 
-## Demo Video
-[download the video here](media/ProximityAlertSystemDemo.mp4).
+| Reading | LED | Buzzer |
+| --- | --- | --- |
+| 5 cm or less | Red | 100 ms on, 1 ms pause |
+| 6–10 cm | Yellow | 100 ms on, 150 ms pause |
+| 11–15 cm | Green | 100 ms on, 700 ms pause |
+| Above 15 cm | Off | Silent |
+| No echo | Off | Silent |
 
-## Setup and Usage
-1. **Hardware Setup**:
-   - Follow the circuit diagram to connect the necessary components to the Arduino.
-2. **Upload Code**:
-   - Open the `proximity_alret.ino` file in the Arduino IDE.
-   - Upload the code to the Arduino.
-3. **Power On**:
-   - Power on the Arduino and observe the system in action.
+The tone stays at 2 kHz. The pause between pulses changes, and each loop also takes time to measure the next echo and update the display.
 
-## Future Enhancements
-- Use a rechargeable battery for portability. 
+## Wiring
+
+| Component | UNO R3 digital pins |
+| --- | --- |
+| HC-SR04 trigger and echo | 2 and 3 |
+| Passive buzzer | 4 |
+| Green, yellow and red LEDs | 5, 6 and 13 |
+| LCD RS and enable | 7 and 8 |
+| LCD data D4–D7 | 9, 10, 11 and 12 |
+
+![Circuit diagram for the ultrasonic sensor, LCD, buzzer and three LEDs](diagrams/proximity_alert_system.png)
+
+## Run the sketch
+
+1. Use the pin table above for the sketch’s signal assignments. The diagram is a prototype layout. Check each module’s printed power and signal labels against its datasheet before applying power.
+2. Open [Project1.ino](code/Project1.ino) in the Arduino IDE. If the IDE asks to create a matching sketch folder, accept the prompt for your local copy.
+3. Check that the LiquidCrystal library is available. Select Arduino Uno and the board’s port, then upload.
+4. Move a flat target from beyond 15 cm toward the sensor. Compare the LCD reading, LED colour and pulse spacing with the table.
+
+The program checks the current distance on each loop. During the alert delays, the next measurement waits, so a fast-moving target can cross a threshold between readings.
